@@ -77,7 +77,7 @@ Some systems, such as Fate and Dungeon Crawl Classics, have no roll modes.
 As you build a roll, a line under the buttons shows its **average** and its **lowest–highest** total. Type a number into the **DC** box to see your chance of rolling at least that, coloured green, amber or red.
 
 - Advantage, keep highest/lowest, exploding dice, Fate dice, the modifier and each system's own modes are all taken into account.
-- The numbers are exact. For very large pools that would take too long to work out, they're estimated from simulated rolls and marked with **≈**.
+- The numbers are exact — big pools, kept dice and exploding dice included — and are worked out in a few milliseconds at most. Only the very largest pools, which would take too long to work out, are estimated, and marked with **≈**.
 - Press **Enter** in the DC box to roll. The line is off by default: turn it on with **Show the Odds** in the module settings.
 
 ### Modifier
