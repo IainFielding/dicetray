@@ -113,7 +113,7 @@
   "SOGROM_DICETRAY.OddsSummary": "Avg {mean} · {range}",
   "SOGROM_DICETRAY.OddsTarget": "DC",
   "SOGROM_DICETRAY.OddsTargetHint": "A total to reach, such as a DC: shows your chance of rolling at least that",
-  "SOGROM_DICETRAY.OddsHint": "The average total, the lowest and highest possible totals, and your chance of reaching the number in the box. ≈ means estimated from simulated rolls.",
+  "SOGROM_DICETRAY.OddsHint": "The average total, the lowest and highest possible totals, and your chance of reaching the number in the box. ≈ means estimated, for pools too large to work out exactly.",
 
   "SOGROM_DICETRAY.KeybindingToggleTray": "Show or Hide the Dice Tray",
   "SOGROM_DICETRAY.KeybindingToggleTrayHint": "The same as clicking the d20 button above the chat input.",
