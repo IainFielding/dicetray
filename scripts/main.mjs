@@ -7,11 +7,12 @@ import { onStateChange, snapshot } from "./state.mjs";
 import { onDropCanvasData, onHotbarDrop } from "./roll.mjs";
 import { onCreateChatMessage, onPreCreateChatMessage, saveOnHide } from "./stats-tracker.mjs";
 import { ensureTray, followChatInput, injectToggleButton } from "./tray.mjs";
-import { onChatInput, onChatMessageSent, onPoolMessageCreated, onPoolPreCreate } from "./chat-input.mjs";
+import { onChatInput, onChatMessageSent, onPoolMessageCreated, onPoolPreCreate, watchChatEditor } from "./chat-input.mjs";
 
 Hooks.once("init", () => {
   registerSettings();
   registerKeybindings();
+  watchChatEditor();
   foundry.applications.handlebars.loadTemplates({
     "sogrom-dicetray.layout-face": `modules/${MODULE_ID}/templates/layout-face.hbs`
   });

@@ -4,25 +4,29 @@
 
 # Dice Tray by Sogrom
 
-I created this Foundry module because the exsisting dice-tray module wasn't working on V14 of Foundry, and the other alternative is a much larger module which does multiple things. I just wanted to make a simple dice roller. The original dice-calculator module was the inspiration for this module. The goal of this module is to add a dice tray to the chat sidebar for quickly building and rolling dice with support for modifiers.
+I created this Foundry module because the existing dice-tray module wasn't working on V14 of Foundry, and the other alternative is a much larger module which does multiple things. I just wanted to make a simple dice roller. The original dice-calculator module was the inspiration for this module. The goal of this module is to add a dice tray to the chat sidebar for quickly building and rolling dice with support for modifiers.
 
-![Dice Tray Overview](https://github.com/IainFielding/dicetray/blob/master/assets/docs/dicetray-screenshot.png?raw=true)
+<img src="assets/docs/dicetray-screenshot.png" alt="The Dice Tray under the chat bar, with a d20 at advantage plus 5 against DC 15" width="312">
 
 
 ## Features
 
-- Build dice pools by clicking dice buttons directly in the Dice Tray
-- Support for all standard D&D dice: D4, D6, D8, D10, D12, D20, and D100
-- A GM editor for the tray's dice: add rows, extra dice (D2–D30), Fate or exploding dice, chat commands, custom images and colours
-- Roll modifiers: Keep Highest, Advantage, Disadvantage, and Keep Lowest
-- Live formula preview as you build your pool
+- Build dice pools by clicking dice buttons directly in the Dice Tray; the pool appears in the chat bar as a `/r` command you can edit before rolling
+- All the standard dice, D4 to D100, with dice and roll modes to suit your game system (D&D 5e, Pathfinder 2e, Daggerheart, Savage Worlds and more)
+- Keep highest / lowest, advantage and disadvantage, and a flat modifier
+- Live odds: the average, the range, and your chance of beating a DC (off by default)
+- A GM editor for the tray's dice: add rows, extra dice (D2–D30), Fate or exploding dice, chat commands, custom images and colours, and drawers to tuck rarely used dice away
+- Drag a die onto the canvas to roll it, or onto the hotbar to keep it as a macro
+- A pop-out tray you can put anywhere on screen
+- Roll statistics: who's rolling hot and who's cursed
+- Keyboard shortcuts, dark and light themes, and an API for other modules and macros
 - Toggle the tray on/off with a D20 button
-- Works in both the sidebar and popped-out chat windows
+- Works in the sidebar, the notifications area and popped-out chat windows
 
 ## How to Use
 
 ### Adding and Removing Dice
-![Dice Buttons](https://github.com/IainFielding/dicetray/blob/master/assets/docs/dice-buttons.png?raw=true) 
+<img src="assets/docs/dice-buttons.png" alt="Dice buttons with four D6 and one D20 added, the D6 marked KH" width="290">
 
 - **Left-click** any dice button (D4–D100) to add that die to the pool. A badge appears on the button showing how many of that die are added.
 - **Right-click** a dice button to remove one die of that type from the pool. In the module settings you can change **Right-click on a die** to *Roll one immediately* instead, which rolls a single die of that type without touching the pool you're building.
@@ -31,10 +35,14 @@ I created this Foundry module because the exsisting dice-tray module wasn't work
 
 In the module settings, **Dice Layout → Configure Dice** opens an editor for the buttons every player's tray shows.
 
+<img src="assets/docs/configure-dice.png" alt="The Dice Tray Layout editor, with the D100 in the D10's drawer and a second row of extra dice" width="600">
+
 - **Add Standard Dice Row** / **Add Extra Dice Row** add a ready-made row: D4–D100, or D2, D3, D5, D7, D14, D16, D24 and D30.
 - **Add Row** starts an empty row, and **+** adds a button to it.
 - Click a button to edit it, drag it to move it within or between rows, and right-click it (or use its **×**) to remove it.
 - **Drop a button on the middle of another** to put it in that button's **drawer**. In the tray, a small orange corner marks a button with a drawer: click it as usual, or press and hold it (or press the up arrow on it) to open its drawer of extra dice. Keep rarely used dice out of the way, such as the D100 inside the D10.
+
+  <img src="assets/docs/drawer.png" alt="The D10's drawer open above it, holding the D100" width="312">
 - **Reset to Default** goes back to the standard dice.
 
 Each button has:
@@ -55,7 +63,7 @@ Nothing changes for players until you click **Save**.
 - **Drag a die onto the macro hotbar** to keep that roll as a macro you can click any time.
 
 ### Roll Modifiers
-![Roll Modifiers](https://github.com/IainFielding/dicetray/blob/master/assets/docs/roll-modifiers.png?raw=true)
+<img src="assets/docs/roll-modifiers.png" alt="The modifier, KH/KL and ADV/DIS buttons, with keep highest 3 on the D6" width="290">
 
 Two kinds of button change how the dice roll, and they work together.
 
@@ -76,6 +84,8 @@ Some systems, such as Fate and Dungeon Crawl Classics, have no roll modes.
 
 As you build a roll, a line under the buttons shows its **average** and its **lowest–highest** total. Type a number into the **DC** box to see your chance of rolling at least that, coloured green, amber or red.
 
+<img src="assets/docs/odds.png" alt="Average 22.7, range 4 to 38, and an 85% chance of reaching 16" width="290">
+
 - Advantage, keep highest/lowest, exploding dice, Fate dice, the modifier and each system's own modes are all taken into account.
 - The numbers are exact — big pools, kept dice and exploding dice included — and are worked out in a few milliseconds at most. Only the very largest pools, which would take too long to work out, are estimated, and marked with **≈**.
 - Press **Enter** in the DC box to roll. The line is off by default: turn it on with **Show the Odds** in the module settings.
@@ -88,25 +98,28 @@ The box on the left of the controls is a flat modifier added to the roll.
 - Click into it and type a number such as `5`, `+3` or `-2`.
 - Press **Enter** in the box to roll straight away.
 
-### Formula Display
+### The Chat Bar
 
-As dice are added and a mode selected, the formula preview updates in real time to show exactly what will be rolled.
-
+As you add dice and pick a mode, the pool appears in the chat bar as a roll command, such as `/r 1d20adv + 5`, so you can see exactly what will be rolled. You can edit it before rolling: change `/r` to `/gmr` or `/br`, or add a label after `#` (`/r 1d20 + 5 # Attack`). The tray keeps your command and label as you go on adding dice. Press **Enter** in the chat bar, or click **Roll**, to roll it. A message you're typing yourself is never touched.
 
 ### Rolling and Clearing
 
-- **Roll** — Evaluates the current formula and posts the result as a chat message with a flavor label indicating the roll mode (if any).
+- **Roll** — Rolls the pool (or the command in the chat bar, if you've edited it) and posts the result to chat, labelled with the roll mode if there is one.
 - **Clear** (the eraser at the bottom left of the tray) — Resets the entire dice pool: dice, keep modifiers, roll mode and modifier.
 
 
 ### Toggling the Dice Tray
-![DiceTray toggle](https://github.com/IainFielding/dicetray/blob/master/assets/docs/dicetray-showicon.png?raw=true)
+<img src="assets/docs/dicetray-showicon.png" alt="The D20 toggle button at the end of the chat's roll mode buttons" width="312">
 
-A **D20 icon button** is added to the chat sidebar header (next to the export button). Click it to show or hide the dice tray. Your preference is saved per client and persists between sessions.
+A **D20 icon button** is added at the end of the chat's roll mode buttons (public, private GM, blind and so on). Click it to show or hide the dice tray; it dims while the tray is hidden. Your preference is saved per client and persists between sessions.
+
+The **Theme** setting switches the tray between dark and light.
 
 ### Pop-out Tray
 
 The tray can also open in its own window that you can move anywhere on screen. It shares the same dice pool as the sidebar tray, and shows the formula at the top, since the chat bar may be out of sight.
+
+<img src="assets/docs/popout.png" alt="The pop-out Dice Tray window with 3d8 + 2 in the pool" width="300">
 
 - Click the **Dice Tray** button in the token controls on the left of the screen to open or close it. The **Pop-out Tray Button** setting moves the button to every set of controls, or hides it.
 - Turn on **Open the Pop-out Tray on Load** to have it open every time you join.
@@ -120,6 +133,8 @@ Click the chart icon at the bottom right of the tray (or **Roll Statistics → O
 - the d20 spread for the whole party or one player, against what a fair die would give
 - the average for every die size
 - all time, or just today
+
+<img src="assets/docs/roll-statistics.png" alt="The Roll Statistics window: each player's rolls, the d20 spread against a fair die, and the average for each die size" width="560">
 
 Every roll made in chat that everyone can see counts, whether from the tray, a character sheet or a macro. Blind, whispered, GM-only and self rolls don't, since their results would show in the statistics. The GM can turn counting off (**Keep Roll Statistics**), choose whether players see each other's figures (**Who Sees Roll Statistics**), and reset everything from the window.
 
