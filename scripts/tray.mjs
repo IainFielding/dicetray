@@ -595,29 +595,35 @@ export function clearPoolAndCommand() {
  * Mirror the pool into the chat bar as a /r command, so it can be edited before rolling. Only text
  * the tray owns is replaced — empty, what it wrote last, or a roll command — never a message the
  * player is typing.
+ * @returns {string} What the chat bar holds afterwards.
  */
-function updateChatInput(command, current) {
-  const chat = getChatInput();
-  if ( !chat ) return;
+function updateChatInput(chat, command, current) {
+  if ( !chat ) return current;
   // The tray's to replace: empty, what it wrote, or the pool's (perhaps edited) command. A roll
   // command the player typed themselves is never the tray's (see poolCommand).
   const ours = !current || (current === mirroredText()) || !!command;
-  if ( !ours ) return;
+  if ( !ours ) return current;
   // Keep the player's own command (/gmr, /br, …) and flavor as the dice change under them.
   const formula = currentFormula();
   const prefix = command?.prefix ?? "/r";
   const flavor = command?.flavor ? ` # ${command.flavor}` : "";
   const value = formula ? `${prefix} ${formula}${flavor}` : "";
-  if ( chat.value !== value ) chat.value = value;
+  // Compare with the text already read: reading the editor again would make the browser lay the
+  // page out a second time on every click.
+  if ( current !== value ) chat.value = value;
   setMirrored(value);
+  return value;
 }
 
 function refreshAll() {
-  // Read the chat bar once: reading an editor's text makes the browser lay the page out.
-  const current = readBar();
-  const command = poolCommand(current);
+  // Find and read the chat bar once: reading an editor's text makes the browser lay the page out.
+  const chat = getChatInput();
+  const current = readBar(chat);
+  // Update the chat bar first, so the pop-out's formula shows what the bar now holds rather than
+  // what it held before this change.
+  const text = updateChatInput(chat, poolCommand(current), current);
+  const command = poolCommand(text);
   forEachTray(tray => refreshTray(tray, command));
-  updateChatInput(command, current);
   scheduleOdds();
 }
 

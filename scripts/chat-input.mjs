@@ -3,6 +3,100 @@ import { queryOne } from "./dom.mjs";
 import { consume, getDiceGroups, state } from "./state.mjs";
 
 /**
+ * The chat bar's ProseMirror view, once Foundry has built the editor. Reading and writing through it
+ * costs the page nothing: reading the editor's DOM text makes the browser lay the page out, and
+ * writing it makes ProseMirror read the DOM back and lay it out again.
+ * @type {import("prosemirror-view").EditorView|null}
+ */
+let chatView = null;
+
+/**
+ * Foundry asks for an editor's plugins with a bubbling "plugins" event while it builds the editor.
+ * For the chat bar, add one that only notes the view, and forgets it when the editor goes. Called
+ * once, at init, before the chat log first renders.
+ */
+export function watchChatEditor() {
+  document.addEventListener("plugins", event => {
+    if ( !event.target?.closest?.("#chat-message") || !event.plugins ) return;
+    event.plugins[MODULE_ID] = new foundry.prosemirror.Plugin({
+      view: view => {
+        chatView = view;
+        // A write that missed the editor this one replaces goes in once the editor is ready.
+        if ( orphan !== null ) {
+          const text = orphan;
+          orphan = null;
+          queueMicrotask(() => writeText(view, text));
+        }
+        return {
+          destroy: () => {
+            if ( chatView === view ) chatView = null;
+          }
+        };
+      }
+    });
+  });
+}
+
+/** Line breaks read as new lines; other leaves, such as images, as nothing, as the browser shows them. */
+const leafText = node => ((node.type.name === "hard_break") ? "\n" : "");
+
+/**
+ * Text waiting to go into the chat bar, and the view it goes into. Every write redraws Foundry's
+ * editor menu, so after the first write in a task, further ones (a macro adding dice in a loop) wait
+ * and only the last is written, when the task ends; until then, reading the bar gives that text.
+ */
+let pending = null;
+
+/** Whether the chat bar has been written in this task already. */
+let wroteThisTask = false;
+
+/** Text whose editor was rebuilt (Foundry rebuilds it when the chat bar moves) before it went in. */
+let orphan = null;
+
+/** The text of a ProseMirror document, one line per paragraph. */
+function viewText(view) {
+  if ( pending?.view === view ) return pending.text;
+  const { doc } = view.state;
+  return doc.textBetween(0, doc.content.size, "\n", leafText);
+}
+
+/** Replace a ProseMirror document with one line of text, the cursor at its end. */
+function setViewText(view, text) {
+  if ( !wroteThisTask && !pending ) {
+    wroteThisTask = true;
+    queueMicrotask(() => wroteThisTask = false);
+    return writeText(view, text);
+  }
+  if ( pending && (pending.view !== view) ) writePending();
+  if ( !pending ) queueMicrotask(writePending);
+  pending = { view, text };
+}
+
+function writePending() {
+  if ( !pending ) return;
+  let { view, text } = pending;
+  pending = null;
+  if ( view.isDestroyed ) {
+    if ( !chatView || chatView.isDestroyed ) {
+      orphan = text;
+      return;
+    }
+    view = chatView;
+  }
+  writeText(view, text);
+}
+
+function writeText(view, text) {
+  if ( view.isDestroyed || (viewText(view) === text) ) return;
+  const { state } = view;
+  const { schema } = state;
+  const line = schema.nodes.paragraph.create(null, text ? schema.text(text) : null);
+  const tr = state.tr.replaceWith(0, state.doc.content.size, line);
+  tr.setSelection(foundry.prosemirror.TextSelection.atEnd(tr.doc));
+  view.dispatch(tr);
+}
+
+/**
  * The chat input, wherever Foundry has put it (sidebar, notifications, a popped-out or detached
  * chat), wrapped so its text can be read and written whether or not it is a ProseMirror editor.
  */
@@ -10,16 +104,21 @@ export function getChatInput() {
   const input = queryOne("#chat-message");
   const editor = input?.querySelector(".editor-content.ProseMirror");
   if ( !editor ) return input;
+  // The editor's own view when we have it; otherwise its DOM text, which works anywhere.
+  const view = (chatView?.dom === editor) ? chatView : null;
   return {
     element: input,
-    get value() { return editor.innerText.replace(/\n$/, ""); },
-    set value(v) { editor.innerText = v; },
+    get value() { return view ? viewText(view) : editor.innerText.replace(/\n$/, ""); },
+    set value(v) {
+      if ( view ) setViewText(view, v);
+      else editor.innerText = v;
+    },
     focus() { editor.focus(); }
   };
 }
 
-/** What the chat bar holds, as the player sees it. */
-export const readBar = () => (getChatInput()?.value ?? "").trim();
+/** What the chat bar holds, as the player sees it. Pass the input if it has already been found. */
+export const readBar = (chat = getChatInput()) => (chat?.value ?? "").trim();
 
 /* -------------------------------------------- */
 /*  Roll commands                               */
