@@ -732,13 +732,12 @@ export function injectToggleButton(root) {
     const visible = game.settings.get(MODULE_ID, "showDiceTray");
     const toggle = document.createElement("button");
     toggle.type = "button";
-    toggle.classList.add("sogrom-dice-tray-toggle");
-    const theme = game.settings.get(MODULE_ID, "theme");
-    if ( theme ) toggle.classList.add(theme);
+    // Built like Foundry's own chat control buttons, so it looks and behaves like its neighbours in
+    // either of Foundry's themes; the tray's own theme setting is for the tray.
+    toggle.classList.add("sogrom-dice-tray-toggle", "ui-control", "icon", "fa-solid", "fa-dice-d20");
     toggle.dataset.action = "toggleDiceTray";
     toggle.dataset.tooltip = t("ToggleTray");
     toggle.setAttribute("aria-label", t("ToggleTray"));
-    toggle.innerHTML = '<i class="fas fa-dice-d20"></i>';
     toggle.classList.toggle("toggled-off", !visible);
     toggle.classList.toggle("tray-visible", visible);
     toggle.style.pointerEvents = "all";
@@ -793,7 +792,7 @@ function removeAll() {
 }
 
 export function applyTheme(theme) {
-  for ( const el of queryAll(".sogrom-dice-tray, .sogrom-dice-tray-toggle") ) {
+  for ( const el of queryAll(".sogrom-dice-tray") ) {
     el.classList.remove(...THEME_CLASSES);
     if ( theme ) el.classList.add(theme);
   }
